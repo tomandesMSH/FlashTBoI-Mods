@@ -3,14 +3,18 @@
 Same method as the EID Flash and Stats HUD patchers: each payload is a complete DoAction tag (the mod's compiled
 ActionScript 2) plus bitmaps (DefineBitsLossless2 bodies without their character id). They are inserted right
 before the first ShowFrame of the root timeline, after the game's own frame 1 script.
+
+A payload may also have "patches", changes to the game's own bytecode (see avm1.py). Payloads without them work as before.
 """
 import base64
 import struct
 import zlib
 
+from .avm1 import PatchError, patch_random
+
 # tags whose body starts with a u16 character id
 DEFINE_TAGS = {2, 6, 7, 10, 11, 13, 14, 20, 21, 22, 32, 33, 34, 35, 36, 37, 39, 46, 48, 60, 62, 75, 83, 84, 87, 90, 91}
-TAG_SHOWFRAME, TAG_END, TAG_LOSSLESS2, TAG_EXPORT = 1, 0, 36, 56
+TAG_SHOWFRAME, TAG_END, TAG_DOACTION, TAG_LOSSLESS2, TAG_SPRITE, TAG_EXPORT = 1, 0, 12, 36, 39, 56
 
 
 def tag_header(code, length):
@@ -71,9 +75,33 @@ def exported_names(d):
     return names
 
 
+def apply_patches(d, patches):
+    """Applies a payload's bytecode patches to an uncompressed SWF."""
+    for patch in patches:
+        if patch.get("type") != "random":
+            raise PatchError(f"unknown patch type {patch.get('type')!r}; a newer version of this program is needed")
+        for code, start, body, length in walk_tags(d, first_tag_offset(d), len(d)):
+            if code == TAG_SPRITE and struct.unpack("<H", d[body:body + 2])[0] == patch["sprite"]:
+                break
+        else:
+            raise PatchError(f"the game has no sprite {patch['sprite']}")
+        new, seen = d[body:body + 4], 0
+        for c, s, b, n in walk_tags(d, body + 4, body + length):
+            if c == TAG_DOACTION:
+                script, seen = patch_random(d[b:b + n], patch, seen)
+                new += tag_header(c, len(script)) + script
+            else:
+                new += d[s:b + n]
+        if seen != patch["count"]:
+            raise PatchError(f"the game's code is different from the tested version ({seen} random numbers instead of "
+                             f"{patch['count']}), or it is patched already")
+        d = d[:start] + tag_header(TAG_SPRITE, len(new)) + new + d[body + length:]
+    return d[:4] + struct.pack("<I", len(d)) + d[8:]
+
+
 def apply_payload(swf, payload):
-    """Insert the payload tags into frame 1 of the root timeline, right before its ShowFrame."""
-    d = decompress(swf)
+    """Apply the payload's bytecode patches and insert its tags into frame 1 of the root timeline, before its ShowFrame."""
+    d = apply_patches(decompress(swf), payload.get("patches", []))
     max_id, show_frame = 0, None
     for code, start, body, length in walk_tags(d, first_tag_offset(d), len(d)):
         if code in DEFINE_TAGS:
