@@ -127,13 +127,32 @@ static class RunHistory
         {
             records.Add((string)v);
         }
+        // "id|seed|unlocks|chosen|daily", from games with the Seeds mod
+        Dictionary<string, string> seeds = new Dictionary<string, string>();
+        if (so.TryGetValue("seeds", out v) && v is List<object>)
+        {
+            foreach (object o in (List<object>)v)
+            {
+                string[] f = Convert.ToString(o, CultureInfo.InvariantCulture).Split('|');
+                if (f.Length > 1 && f[1].Length == 8)
+                {
+                    seeds[f[0]] = f[1].Substring(0, 4) + " " + f[1].Substring(4);
+                }
+            }
+        }
         List<Dictionary<string, object>> runs = new List<Dictionary<string, object>>();
         int unreadable = 0;
         foreach (string record in records)
         {
             try
             {
-                runs.Add(RunRecord.Parse(record));
+                Dictionary<string, object> run = RunRecord.Parse(record);
+                string seed;
+                if (seeds.TryGetValue(Id(run), out seed))
+                {
+                    run["seed"] = seed;
+                }
+                runs.Add(run);
             }
             catch (Exception)
             {
