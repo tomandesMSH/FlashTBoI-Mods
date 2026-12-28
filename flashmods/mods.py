@@ -4,7 +4,7 @@ Each mod publishes GitHub releases with a zip (made by its tools/package.py) tha
 (`*_payload.json`: compiled code, bitmaps, game hashes). Only that JSON is used; the mod's own patcher script in the
 zip is never run.
 
-Order matters: EID Flash first, then Stats HUD, then the Debug Console. They all carry the same projector
+Order matters: EID Flash first, then Stats HUD, then the Debug Console, then Run History. They all carry the same projector
 compatibility code, and each later copy skips itself when an earlier one is already there.
 """
 
@@ -32,6 +32,14 @@ MODS = [
         "repo": "tomandesMSH/FlashTBoI-DebugConsole",
         "zip_prefix": "Debug_Console_",
         "export": "dcon_atlas",
+    },
+    {
+        "id": "runs",
+        "name": "Run History",
+        "description": "Records every run for the statistics page tomandes.eu/isaac-run-history.",
+        "repo": "tomandesMSH/FlashTBoI-RunHistory",
+        "zip_prefix": "Run_History_",
+        "export": "rhist_mark",
     },
 ]
 
