@@ -53,14 +53,14 @@ def get_projector(out_dir, log):
 
 
 def compile_launcher(out_path):
-    """Compile launcher/FlashModsLauncher.cs with the .NET Framework compiler that comes with Windows."""
+    """Compile launcher/*.cs with the .NET Framework compiler that comes with Windows."""
     windir = os.environ.get("WINDIR", r"C:\Windows")
     csc = next((p for p in (os.path.join(windir, "Microsoft.NET", fw, "v4.0.30319", "csc.exe")
                             for fw in ("Framework64", "Framework")) if os.path.exists(p)), None)
     if not csc:
         raise RuntimeError("csc.exe (.NET Framework 4) not found; it is needed to make the launcher")
-    src = os.path.join(HERE, "launcher", "FlashModsLauncher.cs")
-    r = subprocess.run([csc, "-nologo", "-target:winexe", "-optimize", "-out:" + out_path, src],
+    src = [os.path.join(HERE, "launcher", n) for n in ("FlashModsLauncher.cs", "RunHistorySync.cs")]
+    r = subprocess.run([csc, "-nologo", "-target:winexe", "-optimize", "-r:System.Web.Extensions.dll", "-out:" + out_path] + src,
                        capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode != 0:
         raise RuntimeError("launcher compile failed:\n" + r.stdout + r.stderr)

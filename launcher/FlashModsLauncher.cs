@@ -12,8 +12,12 @@
 // after the game closes. Only achievements unlocked in the save are sent; achievements.log next to the launcher says
 // what was sent.
 //
+// Runs: when Run History is installed, the runs it recorded are saved to Documents\Isaac Run History\flash-runs.json
+// before the game starts, while it runs and after it has closed (RunHistorySync.cs, a copy of the one in
+// FlashTBoI-RunHistory). Without the mod there is nothing to save and nothing is written.
+//
 // Build (with the .NET Framework compiler that ships with Windows):
-//   csc /target:winexe /optimize /out:"TBoI Flash Mods.exe" FlashModsLauncher.cs
+//   csc /target:winexe /optimize /r:System.Web.Extensions.dll /out:"TBoI Flash Mods.exe" FlashModsLauncher.cs RunHistorySync.cs
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -49,6 +53,7 @@ static class FlashModsLauncher
         {
             ach.Send(false);
         }
+        RunHistory.Collect();
         ProcessStartInfo start = new ProcessStartInfo(projector, "\"" + swf + "\"");
         start.WorkingDirectory = dir;
         start.UseShellExecute = false;
@@ -56,11 +61,13 @@ static class FlashModsLauncher
         {
             while (!game.WaitForExit(3000))
             {
+                RunHistory.Copy();
                 if (ach != null)
                 {
                     ach.Send(false);
                 }
             }
+            RunHistory.Collect();
             if (ach != null)
             {
                 ach.Send(true);
