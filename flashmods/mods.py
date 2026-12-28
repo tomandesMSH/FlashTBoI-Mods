@@ -4,7 +4,8 @@ Each mod publishes GitHub releases with a zip (made by its tools/package.py) tha
 (`*_payload.json`: compiled code, bitmaps, game hashes). Only that JSON is used; the mod's own patcher script in the
 zip is never run.
 
-Order matters: EID Flash first, then Stats HUD, then the Debug Console, then Run History. They all carry the same projector
+Order matters: EID Flash first, then Stats HUD, then the Debug Console, then Seeds, then Run History (which saves the seed
+of a run, and so reads what Seeds has set in the same frame). They all carry the same projector
 compatibility code, and each later copy skips itself when an earlier one is already there.
 """
 
@@ -32,6 +33,14 @@ MODS = [
         "repo": "tomandesMSH/FlashTBoI-DebugConsole",
         "zip_prefix": "Debug_Console_",
         "export": "dcon_atlas",
+    },
+    {
+        "id": "seeds",
+        "name": "Seeds",
+        "description": "Same seed, same run: type a seed, play a random one or the daily run. F4 in the main menu.",
+        "repo": "tomandesMSH/FlashTBoI-Seeds",
+        "zip_prefix": "Seeds_",
+        "export": "seeds_mark",
     },
     {
         "id": "runs",
