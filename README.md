@@ -9,6 +9,7 @@ Lamb/Eternal DLC). Tick the mods you want, click **Install**, and play.
 | External Item Descriptions | Descriptions for items, trinkets, cards and pills (F2) | [FlashTBoI-EID](https://github.com/tomandesMSH/FlashTBoI-EID) |
 | Stats HUD | Your current stats on the left side of the screen (F3) | [FlashTBoI-StatsHUD](https://github.com/tomandesMSH/FlashTBoI-StatsHUD) |
 | Debug Console | Repentance's debug console: `;` opens it (giveitem, spawn, goto, stage, debug, ...) | [FlashTBoI-DebugConsole](https://github.com/tomandesMSH/FlashTBoI-DebugConsole) |
+| Run History | Records every run; statistics at [tomandes.eu/isaac-run-history](https://tomandes.eu/isaac-run-history/) | [FlashTBoI-RunHistory](https://github.com/tomandesMSH/FlashTBoI-RunHistory) |
 
 ## Usage
 
@@ -26,16 +27,19 @@ No game files are distributed. Everything is built from your own copy of the gam
 folder is never changed. The modded game uses the same save as the Steam version: don't run both at the same time.
 Steam achievements you unlock are sent to Steam by the launcher a few seconds later (Steam must be running).
 
+With Run History, your runs are saved to `Documents\Isaac Run History\flash-runs.json`. Drop that file on
+[Isaac Run History](https://tomandes.eu/isaac-run-history/) to see your statistics.
+
 ## How it works
 
 For each selected mod, the installer asks GitHub for the mod's latest release, downloads its release zip
-(`EID_Flash_<version>.zip`, `Stats_HUD_<version>.zip`, `Debug_Console_<version>.zip`) and reads only the payload in it (`*_payload.json`: the mod's
+(`EID_Flash_<version>.zip`, `Stats_HUD_<version>.zip`, `Debug_Console_<version>.zip`, `Run_History_<version>.zip`) and reads only the payload in it (`*_payload.json`: the mod's
 compiled ActionScript, its graphics and the game versions it was tested with). The mod's own patcher script in the
 zip is never run.
 
 The game SWF is read from a temporary copy of the game (the same method as the mods' own patchers) and kept in
 `cache/`, so changing the selection later doesn't start the game again. The payloads are inserted into frame 1 of
-the SWF, in a fixed order (EID, Stats HUD, Debug Console), and the result is written as:
+the SWF, in a fixed order (EID, Stats HUD, Debug Console, Run History), and the result is written as:
 
 | File | |
 |---|---|
@@ -46,7 +50,7 @@ the SWF, in a fixed order (EID, Stats HUD, Debug Console), and the result is wri
 
 ### Adding a mod
 
-Add it to `flashmods/mods.py` (GitHub repository, release zip prefix, the name of the atlas it exports). Its release
+Add it to `flashmods/mods.py` (GitHub repository, release zip prefix, the name of a bitmap it exports). Its release
 zip must contain a payload in the same format as EID Flash and Stats HUD (`doaction`, `bitmaps`, `game_sha256`).
 
 ## Development
@@ -67,6 +71,7 @@ python tools/build_exe.py                                       # -> build/dist/
 | `flashmods/swf.py` | Inserts payloads into the SWF. |
 | `flashmods/install.py` | The install steps: payloads, game SWF, projector, launcher, `mods.json`. |
 | `launcher/FlashModsLauncher.cs` | `TBoI Flash Mods.exe`; compiled with Windows' .NET Framework `csc` (bundled in the exe build, compiled on the player's PC otherwise). |
+| `launcher/RunHistorySync.cs` | Saves Run History's runs to the JSON file. A copy of the file in FlashTBoI-RunHistory, change it there first. |
 
 ## Credits
 
